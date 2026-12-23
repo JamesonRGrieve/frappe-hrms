@@ -163,6 +163,7 @@ class JobOffer(Document):
 			"Job Offer",
 			{
 				"applicant_email": self.applicant_email,
+				"company": self.company,
 				"docstatus": ["!=", 2],
 				"status": ["not in", ["Rejected", "Cancelled"]],
 				"name": ["!=", self.name],

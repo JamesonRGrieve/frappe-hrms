@@ -196,6 +196,14 @@ class TestJobOffer(HRMSTestSuite):
 			status="Awaiting Response",
 		).save()
 
+		# nor is an offer from another company
+		create_job_offer(
+			applicant_name="Duplicate Candidate",
+			applicant_email="duplicate_candidate@example.com",
+			status="Awaiting Response",
+			company="_Test Company 1",
+		).save()
+
 	def test_duplicate_job_offer_allowed_after_rejection(self):
 		frappe.db.set_single_value("HR Settings", "check_vacancies", 0)
 		rejected = create_job_offer(
