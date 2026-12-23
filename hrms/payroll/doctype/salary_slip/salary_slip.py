@@ -220,11 +220,11 @@ class SalarySlip(TransactionBase):
 		self.check_salary_withholding()
 		self.status = self.get_status()
 		validate_active_employee(self.employee)
-		self.validate_dates()
-		self.check_existing()
-
 		if self.payroll_frequency:
 			self.get_date_details()
+
+		self.validate_dates()
+		self.check_existing()
 
 		if not (len(self.get("earnings")) or len(self.get("deductions"))):
 			# get details from salary structure
