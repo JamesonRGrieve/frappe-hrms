@@ -3,6 +3,7 @@
 
 import frappe
 from frappe import _, scrub
+from frappe.query_builder import Case
 from frappe.query_builder.functions import Sum
 from frappe.utils import add_days, flt, formatdate, get_link_to_form, getdate, rounded
 
@@ -389,12 +390,22 @@ class IncomeTaxComputationReport:
 
 		par = frappe.qb.DocType(source)
 		child = frappe.qb.DocType(child_doctype)
+		sub_category = frappe.qb.DocType("Employee Tax Exemption Sub Category")
+		eligible_amount = (
+			Case()
+			.when(
+				(sub_category.max_amount > 0) & (child.amount > sub_category.max_amount), sub_category.max_amount
+			)
+			.else_(child.amount)
+		)
 
 		records = (
 			frappe.qb.from_(par)
 			.inner_join(child)
 			.on(par.name == child.parent)
-			.select(par.employee, child.exemption_category, Sum(child.amount).as_("amount"))
+			.left_join(sub_category)
+			.on(sub_category.name == child.exemption_sub_category)
+			.select(par.employee, child.exemption_category, Sum(eligible_amount).as_("amount"))
 			.where(par.docstatus == 1)
 			.where(par.employee.isin(list(self.employees.keys())))
 			.where(par.payroll_period == self.filters.payroll_period)

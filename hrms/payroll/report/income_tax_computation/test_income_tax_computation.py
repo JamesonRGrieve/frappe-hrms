@@ -117,6 +117,21 @@ class TestIncomeTaxComputation(HRMSTestSuite):
 		for key, val in expected_data.items():
 			self.assertEqual(result[1][0].get(key), val)
 
+	def test_exemption_is_limited_to_sub_category_max_amount(self):
+		# 100000 is declared for this sub category
+		frappe.db.set_value("Employee Tax Exemption Sub Category", "_Test Sub Category", "max_amount", 60000)
+
+		row = execute(
+			frappe._dict(
+				company="_Test Company",
+				payroll_period=self.payroll_period.name,
+				employee=self.employee,
+				consider_tax_exemption_declaration=1,
+			)
+		)[1][0]
+		self.assertEqual(row.get("_test_category"), 60000)
+		self.assertEqual(row.get("total_exemption"), 112400)
+
 	def test_employee_joined_after_payroll_period_is_excluded(self):
 		# employee joins after the payroll period ends -> employment does not overlap
 		# the period, so they must be excluded from the report (and not crash it while
